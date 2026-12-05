@@ -120,11 +120,11 @@ function ground(off){if(S.wire||S.grid)return;
  if(S.tiles){ctx.save();ctx.strokeStyle='rgba(255,255,255,.45)';ctx.lineWidth=1.5;for(let i=-20;i<40;i++){const x=i*60-(off%60);ctx.beginPath();ctx.moveTo(x,G-40);ctx.lineTo(x+300,H);ctx.stroke();ctx.beginPath();ctx.moveTo(x,G-40);ctx.lineTo(x-300,H);ctx.stroke();}ctx.restore();}}
 // ---------------- CHARACTERS ----------------
 function person(ch,t){const _sv={};if(ch.colors&&!S.silhouette&&!S.hot&&!S.wire&&!S.keepPalette){for(const k in ch.colors){_sv[k]=S[k];S[k]=ch.colors[k];}}try{return person_(ch,t);}finally{Object.assign(S,_sv);}}
-function person_(ch,t){const x=ch.x,ph=t*TAU*1.5+(ch.phase||0),bob=-5*Math.abs(Math.sin(ph));LAYER='char';
+function person_(ch,t){const x=ch.x,ph=t*TAU*1.5+(ch.phase||0),bob=ch.idle?-2*Math.sin(t*2):-5*Math.abs(Math.sin(ph));LAYER='char';
  const hipY=G-175+bob,shY=G-325+bob;
- const leg=(a,dark)=>{const th=0.42*Math.sin(a),kn=Math.max(0,0.75*Math.sin(a+1.4));const kx=x+85*Math.sin(th),ky=hipY+85*Math.cos(th);const fx=kx+85*Math.sin(th-kn),fy=ky+85*Math.cos(th-kn);
+ const leg=(a,dark)=>{const th=ch.idle?(dark?-0.09:0.09):0.42*Math.sin(a),kn=ch.idle?0:Math.max(0,0.75*Math.sin(a+1.4));const kx=x+85*Math.sin(th),ky=hipY+85*Math.cos(th);const fx=kx+85*Math.sin(th-kn),fy=ky+85*Math.cos(th-kn);
   limb([[x,hipY],[kx,ky],[fx,fy]],28,ch.pantsRole||'pants',{dark,hotc:'#ff8a1a'});paint(()=>ctx.ellipse(fx+10,fy+6,20,9,0,0,TAU),'shoe',{col:S.hot?'#ff6a1a':undefined});};
- const arm=(a,dark,hold)=>{let th=hold?-0.9:-0.45*Math.sin(a);const ex=x+70*Math.sin(-th)*(hold?1:1),ey=shY+10+70*Math.cos(th);const hx=ex+(hold?55:60*Math.sin(-th*1.3)),hy=ey+(hold?-5:60*Math.cos(th*1.3));
+ const arm=(a,dark,hold)=>{let th=hold?-0.9:(ch.idle?(dark?0.15:-0.35-0.35*Math.abs(Math.sin(t*2.6))):-0.45*Math.sin(a));const ex=x+70*Math.sin(-th)*(hold?1:1),ey=shY+10+70*Math.cos(th);const hx=ex+(hold?55:60*Math.sin(-th*1.3)),hy=ey+(hold?-5:60*Math.cos(th*1.3));
   limb([[x,shY+12],[ex,ey],[hx,hy]],20,'shirt',{dark,hotc:'#ffc23a'});paint(()=>ctx.arc(hx,hy,10,0,TAU),'skin',{col:S.hot?'#ffe070':undefined});return [hx,hy];};
  leg(ph+Math.PI,true);arm(ph,true,false);
  paint(()=>ctx.roundRect(x-34,shY-8,68,hipY-shY+28,26),'shirt',{bb:[x,(shY+hipY)/2,95],col:S.hot?'hot':undefined});
@@ -135,7 +135,7 @@ function person_(ch,t){const x=ch.x,ph=t*TAU*1.5+(ch.phase||0),bob=-5*Math.abs(M
  if(ch.beard)paint(()=>{ctx.ellipse(x+14,shY-38,24,15,0.1,0,TAU);},'hair',{col:S.hot?'#ff7a1a':undefined});
  if(ch.beret)paint(()=>{ctx.ellipse(x-2,shY-96,50,20,-0.18,0,TAU);},'hat',{col:S.hot?'#ff5a1a':(S.silhouette?undefined:(S.wire?undefined:(S.hatC||'#1f2a5a'))),bb:[x,shY-100,50]});
  if(ch.scarf){paint(()=>ctx.roundRect(x-26,shY-14,56,20,8),'scarf',{col:S.hot?'#ffcf40':(S.silhouette||S.wire?undefined:'#f2b21a')});const sw=6*Math.sin(t*TAU*1.5);paint(()=>{ctx.moveTo(x-20,shY);ctx.lineTo(x-58+sw,shY+70);ctx.lineTo(x-38+sw,shY+78);ctx.lineTo(x-4,shY+4);},'scarf',{col:S.hot?'#ffcf40':(S.silhouette||S.wire?undefined:'#f2b21a')});}
- if(!S.silhouette&&!S.hot){ctx.save();ctx.fillStyle=S.wire||'#1a1a1a';ctx.beginPath();ctx.arc(x+24,shY-62,4,0,TAU);ctx.fill();ctx.strokeStyle=S.wire||'#7a3a2a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x+26,shY-46,8,0.2,1.3);ctx.stroke();if(ch.glasses){ctx.strokeStyle=S.wire||'#d6301f';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(x+24,shY-63,11,0,TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(x+13,shY-64);ctx.lineTo(x-6,shY-68);ctx.stroke();}ctx.restore();}
+ if(!S.silhouette&&!S.hot){ctx.save();ctx.fillStyle=S.wire||'#1a1a1a';ctx.beginPath();ctx.arc(x+24,shY-62,4,0,TAU);ctx.fill();ctx.strokeStyle=S.wire||'#7a3a2a';ctx.lineWidth=2.5;ctx.beginPath();if(ch.talk){const o=2+7*Math.abs(Math.sin(t*13)*Math.sin(t*5.3));ctx.fillStyle=S.wire||'#5a1a1a';ctx.beginPath();ctx.ellipse(x+24,shY-44,7,o,0,0,TAU);ctx.fill();}else{ctx.arc(x+26,shY-46,8,0.2,1.3);ctx.stroke();}if(ch.glasses){ctx.strokeStyle=S.wire||'#d6301f';ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(x+24,shY-63,11,0,TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(x+13,shY-64);ctx.lineTo(x-6,shY-68);ctx.stroke();}ctx.restore();}
  const hand=arm(ph+Math.PI,false,ch.carry==='cup'||ch.carry==='leash'||ch.carry==='clapper');
  if(ch.carry==='cup')paint(()=>ctx.roundRect(hand[0]-2,hand[1]-34,26,36,4),'awning',{col:S.hot?'#fff3a0':undefined,bb:[hand[0]+10,hand[1]-16,26]});
  if(ch.carry==='clapper'){paint(()=>ctx.rect(hand[0]-10,hand[1]-40,80,58),'metal',{col:S.hot?'#ffcf40':(S.silhouette||S.wire?undefined:'#1a1a1a')});ctx.save();ctx.translate(hand[0]-10,hand[1]-40);ctx.rotate(-0.18-0.12*Math.abs(Math.sin(t*4)));for(let k=0;k<5;k++){ctx.fillStyle=S.wire?'rgba(63,216,255,.6)':(S.silhouette?S.silhouette:(k%2?'#fff':'#1a1a1a'));ctx.fillRect(k*16,-14,16,14);}ctx.restore();}
@@ -175,7 +175,7 @@ window.renderScene=function(scene,styleKey,t){S=STY[styleKey];if(S.step)t=Math.f
  const off=t*(scene.speed||130),span=W+500;
  ctx.save();ctx.clearRect(0,0,W,H);
  if(S.iso){ctx.fillStyle=S.sky[0];ctx.fillRect(0,0,W,H);ctx.setTransform(0.92,-0.22,0.1,0.92,0,200);}
- sky();far(off);ground(off);
+ if(!scene.transparent){sky();far(off);ground(off);}
  ctx.translate(W/2,G);ctx.scale(K,K);ctx.translate(-W/2,-G);
  // mid props with optional DOF
  const drawProps=(layer)=>{for(const p of scene.props.filter(p=>(p.layer||'mid')===layer)){const sp=layer==='near'?1.3:1;const x=((p.x-off*sp)%span+span)%span-250;P[p.type](x,p)}};
@@ -185,7 +185,7 @@ window.renderScene=function(scene,styleKey,t){S=STY[styleKey];if(S.step)t=Math.f
  else drawProps('mid');
  // reflection (cyberpunk)
  let hand=null;const chars=()=>{hand=null;for(const ch of scene.chars){if(ch.type==='person'){hand=person(ch,t);}}for(const ch of scene.chars){if(ch.type==='dog')dog(ch,t,scene.chars.some(c=>c.leash)?hand:null);}};
- if(S.reflect){ctx.save();ctx.translate(0,2*G-30);ctx.scale(1,-1);ctx.globalAlpha=.28;chars();ctx.restore();ctx.fillStyle='rgba(46,230,255,.15)';ctx.fillRect(0,G-15,W,3);}
+ if(S.reflect&&!scene.transparent){ctx.save();ctx.translate(0,2*G-30);ctx.scale(1,-1);ctx.globalAlpha=.28;chars();ctx.restore();ctx.fillStyle='rgba(46,230,255,.15)';ctx.fillRect(0,G-15,W,3);}
  chars();
  drawProps('near');
  ctx.restore();

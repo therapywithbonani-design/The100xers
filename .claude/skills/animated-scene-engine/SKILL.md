@@ -60,3 +60,6 @@ Niche starters: clothing → `shopping` (Anime/Pop Art); café/food → `cafe` (
 ## Conversion layer
 - Use scenes to *show the customer journey* (walks past → enters store → leaves with bags) — benefit-led storytelling without a shoot.
 - End every scene sequence on an offer frame (product + price + CTA text) — KPIs: 3s hold, avg watch %, saves/shares, link CTR or keyword comments → CPL.
+
+## Showreel (top 5 styles demo)
+`node render-showreel.js out.mp4` renders `showreel.html`: 5 × 5s demos (Pinteresty, Editorial Lookbook, Dark Split Explainer, Starfield Countdown, Luxe Editorial Motion) built on engine scenes. Person options `idle:true, talk:true` (standing, gesturing, mouth moving) and scene `transparent:true` (character only, for compositing). Output in `samples/top5/`.
